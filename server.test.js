@@ -10,6 +10,12 @@ describe('Express Server with OAuth', () => {
     expect(response.headers.location).toContain('accounts.google.com');
   });
 
+  test('GET /auth/google/callback should handle OAuth callback', async () => {
+    const response = await request(server)
+      .get('/auth/google/callback')
+      .expect(302);
+  });
+
   test('GET /nonexistent should return 404', async () => {
     await request(server)
       .get('/nonexistent')

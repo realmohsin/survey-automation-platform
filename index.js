@@ -10,10 +10,12 @@ passport.use(
     {
       clientID: config.googleClientID,
       clientSecret: config.googleClientSecret,
-      callbackURL: '/auth/google/callback'
+      callbackURL: '/auth/google/callback',
     },
-    token => {
-      console.log(token);
+    (token, refreshToken, userProfile, done) => {
+      console.log('access token', token);
+      console.log('refresh token', refreshToken);
+      console.log('profile', userProfile);
     }
   )
 );
@@ -21,9 +23,11 @@ passport.use(
 server.get(
   '/auth/google',
   passport.authenticate('google', {
-    scope: ['profile', 'email']
+    scope: ['profile', 'email'],
   })
 );
+
+server.get('/auth/google/callback', passport.authenticate('google'));
 
 const PORT = process.env.PORT || 5000;
 server.listen(PORT);
