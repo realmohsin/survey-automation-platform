@@ -1,28 +1,13 @@
 const request = require('supertest');
-const express = require('express');
+const server = require('./index');
 
-// Import the server setup
-const server = express();
-
-server.get('/', (request, response) => {
-  response.send({ message: 'hello' });
-});
-
-describe('Express Server', () => {
-  test('GET / should return hello message', async () => {
+describe('Express Server with OAuth', () => {
+  test('GET /auth/google should initiate OAuth flow', async () => {
     const response = await request(server)
-      .get('/')
-      .expect(200);
+      .get('/auth/google')
+      .expect(302);
     
-    expect(response.body).toEqual({ message: 'hello' });
-  });
-
-  test('GET / should return JSON content type', async () => {
-    const response = await request(server)
-      .get('/')
-      .expect(200);
-    
-    expect(response.headers['content-type']).toMatch(/json/);
+    expect(response.headers.location).toContain('accounts.google.com');
   });
 
   test('GET /nonexistent should return 404', async () => {
