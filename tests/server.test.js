@@ -1,7 +1,7 @@
 const request = require('supertest');
-const server = require('./index');
+const server = require('../index');
 
-describe('Express Server with OAuth', () => {
+describe('Express Server with OAuth and API', () => {
   test('GET /auth/google should initiate OAuth flow', async () => {
     const response = await request(server)
       .get('/auth/google')
@@ -14,6 +14,18 @@ describe('Express Server with OAuth', () => {
     const response = await request(server)
       .get('/auth/google/callback')
       .expect(302);
+  });
+
+  test('GET /api/current_user should return current user', async () => {
+    await request(server)
+      .get('/api/current_user')
+      .expect(200);
+  });
+
+  test('GET /api/logout should handle logout', async () => {
+    await request(server)
+      .get('/api/logout')
+      .expect(200);
   });
 
   test('GET /nonexistent should return 404', async () => {
