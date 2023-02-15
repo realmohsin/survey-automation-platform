@@ -1,35 +1,39 @@
 const request = require('supertest');
-const application = require('../index');
+const server = require('../index');
 
 describe('Express Server with OAuth and API', () => {
   test('GET /auth/google should initiate OAuth flow', async () => {
-    const response = await request(application)
+    const response = await request(server)
       .get('/auth/google')
       .expect(302);
     
     expect(response.headers.location).toContain('accounts.google.com');
   });
 
-  test('GET /auth/google/callback should handle OAuth callback', async () => {
-    const response = await request(application)
+  test('GET /auth/google/callback should handle OAuth callback and redirect', async () => {
+    const response = await request(server)
       .get('/auth/google/callback')
       .expect(302);
+    
+    expect(response.headers.location).toBe('/surveys');
   });
 
   test('GET /api/current_user should return current user', async () => {
-    await request(application)
+    await request(server)
       .get('/api/current_user')
       .expect(200);
   });
 
-  test('GET /api/logout should handle logout', async () => {
-    await request(application)
+  test('GET /api/logout should handle logout and redirect', async () => {
+    const response = await request(server)
       .get('/api/logout')
-      .expect(200);
+      .expect(302);
+    
+    expect(response.headers.location).toBe('/');
   });
 
   test('GET /nonexistent should return 404', async () => {
-    await request(application)
+    await request(server)
       .get('/nonexistent')
       .expect(404);
   });
