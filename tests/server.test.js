@@ -1,7 +1,7 @@
 const request = require('supertest');
 const server = require('../index');
 
-describe('Express Server with OAuth and API', () => {
+describe('Express Server with OAuth, API and Billing', () => {
   test('GET /auth/google should initiate OAuth flow', async () => {
     const response = await request(server)
       .get('/auth/google')
@@ -30,6 +30,13 @@ describe('Express Server with OAuth and API', () => {
       .expect(302);
     
     expect(response.headers.location).toBe('/');
+  });
+
+  test('POST /api/stripe should require authentication', async () => {
+    await request(server)
+      .post('/api/stripe')
+      .send({ id: 'test_token' })
+      .expect(401);
   });
 
   test('GET /nonexistent should return 404', async () => {

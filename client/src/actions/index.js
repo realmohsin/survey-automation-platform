@@ -6,3 +6,9 @@ export const getCurrentUser = () => async dispatch => {
 
   dispatch({ type: FETCH_USER, payload: response.data });
 };
+
+export const processPayment = paymentToken => async dispatch => {
+  const response = await axios.post('/api/stripe', paymentToken);
+
+  dispatch({ type: FETCH_USER, payload: response.data });
+};
