@@ -6,7 +6,8 @@ import reduxThunk from 'redux-thunk';
 
 import Application from './components/App';
 import reducers from './reducers';
-
+import axios from 'axios';
+window.axios = axios;
 const appStore = createStore(reducers, {}, applyMiddleware(reduxThunk));
 
 const element = document.getElementById('root');
