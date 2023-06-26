@@ -1,3 +1,7 @@
+const utilities = require('lodash');
+const { Path: RouteParser } = require('path-parser');
+
+const { URL } = require('url');
 const mongoose = require('mongoose');
 const requireAuth = require('../middlewares/requireLogin');
 const requireFunds = require('../middlewares/requireCredits');
@@ -7,8 +11,40 @@ const surveyTemplate = require('../services/emailTemplates/surveyTemplate');
 const SurveyModel = mongoose.model('surveys');
 
 module.exports = (server) => {
-  server.get('/api/surveys/thanks', (request, response) => {
+  server.get('/api/surveys/:surveyId/:choice', (request, response) => {
     response.send('Thanks for voting!');
+  });
+
+  server.post('/api/surveys/webhooks', (request, response) => {
+    const pathMatcher = new RouteParser('/api/surveys/:surveyId/:choice');
+
+    utilities.chain(request.body)
+      .map(({ email, url }) => {
+        const routeMatch = pathMatcher.test(new URL(url).pathname);
+        if (routeMatch) {
+          return { email, surveyId: routeMatch.surveyId, choice: routeMatch.choice };
+        }
+      })
+      .compact()
+      .uniqBy('email', 'surveyId')
+      .each(({ surveyId, email, choice }) => {
+        SurveyModel.updateOne(
+          {
+            _id: surveyId,
+            recipients: {
+              $elemMatch: { email: email, responded: false },
+            },
+          },
+          {
+            $inc: { [choice]: 1 },
+            $set: { 'recipients.$.responded': true },
+            lastResponded: new Date(),
+          }
+        ).exec();
+      })
+      .value();
+
+    response.send({});
   });
 
   server.post('/api/surveys', requireAuth, requireFunds, async (request, response) => {
@@ -20,7 +56,7 @@ module.exports = (server) => {
       body,
       recipients: recipients
         .split(',')
-        .map((email) => ({ email: email.trim() })),
+        .map((emailAddress) => ({ email: emailAddress.trim() })),
       _user: request.user.id,
       dateSent: Date.now(),
     });

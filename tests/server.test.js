@@ -1,7 +1,7 @@
 const request = require('supertest');
 const application = require('../index');
 
-describe('Express Server with OAuth, API, Billing, Surveys, UI and Production Setup', () => {
+describe('Express Server with OAuth, API, Billing, Surveys, Webhooks and Production Setup', () => {
   test('GET /auth/google should initiate OAuth flow', async () => {
     const response = await request(application)
       .get('/auth/google')
@@ -39,12 +39,19 @@ describe('Express Server with OAuth, API, Billing, Surveys, UI and Production Se
       .expect(401);
   });
 
-  test('GET /api/surveys/thanks should return thank you message', async () => {
+  test('GET /api/surveys/:surveyId/:choice should return thank you message', async () => {
     const response = await request(application)
-      .get('/api/surveys/thanks')
+      .get('/api/surveys/123/yes')
       .expect(200);
     
     expect(response.text).toBe('Thanks for voting!');
+  });
+
+  test('POST /api/surveys/webhooks should process webhook data', async () => {
+    await request(application)
+      .post('/api/surveys/webhooks')
+      .send([{ email: 'test@example.com', url: 'http://localhost:3000/api/surveys/123/yes' }])
+      .expect(200);
   });
 
   test('POST /api/surveys should require authentication', async () => {
