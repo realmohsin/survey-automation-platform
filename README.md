@@ -6,15 +6,6 @@ The platform enables users to create custom email surveys, send them through Sen
 
 ## Development Instructions
 
-### Prerequisites
-
-- Node.js (v18.16.0)
-- npm (v9.5.1)
-- MongoDB database
-- Google OAuth credentials
-- SendGrid API key
-- Stripe API keys
-
 ### Environment Setup
 
 1. **Clone the repository**
